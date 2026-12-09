@@ -32,12 +32,26 @@ const DEPTS = ['College of Allied Health', 'College of Business', 'College of Ed
     for (const d of DEPTS) await pool.query('INSERT INTO departments (name) VALUES ($1)', [d]);
     console.log('Departments added.');
   }
-  // First administrator: created from ADMIN_EMAIL / ADMIN_PASSWORD when there are no admins yet.
-  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-  if (!(await pool.query('SELECT 1 FROM admins LIMIT 1')).rowCount && ADMIN_EMAIL && ADMIN_PASSWORD) {
-    if (ADMIN_PASSWORD.length < 10) throw new Error('ADMIN_PASSWORD must be at least 10 characters.');
-    await pool.query('INSERT INTO admins (email, password_hash) VALUES ($1,$2)', [ADMIN_EMAIL.trim().toLowerCase(), await bcrypt.hash(ADMIN_PASSWORD, 12)]);
-    console.log('First administrator created: ' + ADMIN_EMAIL + '. Now delete ADMIN_PASSWORD from your variables.');
+  // Administrator accounts.
+  // If ADMIN_EMAIL and ADMIN_PASSWORD are both set, that account is created (or its password is reset) on every start.
+  // After you have signed in successfully, DELETE ADMIN_PASSWORD from the variables.
+  // REMOVE_ADMIN_EMAILS (comma separated) deletes unwanted accounts, e.g. one made by mistake.
+  const { ADMIN_EMAIL, ADMIN_PASSWORD, REMOVE_ADMIN_EMAILS } = process.env;
+  const mine = (ADMIN_EMAIL || '').trim().toLowerCase();
+  if (REMOVE_ADMIN_EMAILS) {
+    for (const e of REMOVE_ADMIN_EMAILS.split(',').map(x => x.trim().toLowerCase()).filter(x => x && x !== mine)) {
+      const r = await pool.query('DELETE FROM admins WHERE email=$1', [e]);
+      if (r.rowCount) console.log('Administrator removed: ' + e);
+    }
   }
+  if (mine && ADMIN_PASSWORD) {
+    if (ADMIN_PASSWORD.length < 10) throw new Error('ADMIN_PASSWORD must be at least 10 characters.');
+    await pool.query(
+      'INSERT INTO admins (email, password_hash) VALUES ($1,$2) ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash',
+      [mine, await bcrypt.hash(ADMIN_PASSWORD, 12)]);
+    console.log('Administrator saved: ' + mine + '. Now delete ADMIN_PASSWORD from your variables.');
+  }
+  const list = (await pool.query('SELECT email FROM admins ORDER BY id')).rows.map(r => r.email);
+  console.log('Administrator accounts that can sign in: ' + (list.join(', ') || '(none yet, set ADMIN_EMAIL and ADMIN_PASSWORD)'));
   await pool.end();
 })().catch(e => { console.error(e); process.exit(1); });
