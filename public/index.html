@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SJCDC Room Reservations</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAF8;--surface:#fff;--ink:#17302A;--mute:#576B63;--line:#D5E0DB;--brand:#1F5443;--brand-ink:#fff;--head:#1F5443;--gold:#D4A233;--ok:#1F5443;--okbg:#E1EFE9;--wait:#7A5410;--waitbg:#F8EBCB;--bad:#B3261E;--badbg:#F9DEDC;--sel:#E4F0EB;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root[data-theme="dark"]{--bg:#0E1A16;--surface:#16261F;--ink:#E6EEEA;--mute:#92A89E;--line:#2B4237;--brand:#5DB89A;--brand-ink:#08221A;--head:#123A2E;--gold:#E0B04A;--ok:#6DD39E;--okbg:#17382A;--wait:#F0C26A;--waitbg:#3A2E12;--bad:#FF8A80;--badbg:#42201D;--sel:#1B3329}}
+:root[data-theme="dark"]{--bg:#0E1A16;--surface:#16261F;--ink:#E6EEEA;--mute:#92A89E;--line:#2B4237;--brand:#5DB89A;--brand-ink:#08221A;--head:#123A2E;--gold:#E0B04A;--ok:#6DD39E;--okbg:#17382A;--wait:#F0C26A;--waitbg:#3A2E12;--bad:#FF8A80;--badbg:#42201D;--sel:#1B3329}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+:root,:root[data-theme="light"]{color-scheme:light;--bg:#F8FAF8;--surface:#fff;--ink:#17302A;--mute:#576B63;--line:#D5E0DB;--brand:#1F5443;--brand-ink:#fff;--head:#1F5443;--gold:#D4A233;--ok:#1F5443;--okbg:#E1EFE9;--wait:#7A5410;--waitbg:#F8EBCB;--bad:#B3261E;--badbg:#F9DEDC;--sel:#EAF3EE}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{background:var(--surface);border-bottom:4px solid var(--gold);color:var(--brand);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:21px;flex:1;min-width:200px}
+nav{display:flex;gap:6px}
+nav button{background:transparent;color:var(--brand);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:500}
+nav button[aria-current="page"]{background:var(--gold);color:#17302A;border-color:var(--gold)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;font-weight:500}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.ok{background:var(--ok);color:var(--surface);border-color:var(--ok)}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1200px;margin:0 auto;padding:20px;display:grid;gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.bar h2{font-size:20px;flex:1;min-width:180px;align-self:center}
+.bar label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.bar input,.bar select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:10px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;align-content:start}
+.card.busy{background:var(--bg)}
+.code{color:var(--brand);font:700 20px "Bricolage Grotesque",sans-serif}
+.sub,small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--okbg);color:var(--ok);justify-self:start}
+.tag.pending{background:var(--waitbg);color:var(--wait)}
+.tag.rejected{background:var(--badbg);color:var(--bad)}
+.tag.cancelled{background:var(--line);color:var(--mute)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-top:0}
+.scroll{overflow-x:auto}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--mute);padding:14px 0}
+.sl{list-style:none;margin:2px 0 0;padding:0;font-size:12.5px}
+.sl li{display:flex;justify-content:space-between;gap:6px;padding:2px 8px;border-radius:6px;margin-top:3px;background:var(--okbg);color:var(--ok);font-weight:600}
+.sl li.pending{background:var(--waitbg);color:var(--wait)}
+.sl li span{font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{font:700 28px "Bricolage Grotesque",sans-serif;display:block}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;margin-top:10px}
+.q.warn{border-color:var(--bad)}
+.q .acts input{flex:1;min-width:160px;width:auto}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:90vh;overflow:auto;padding:20px}
+dialog::backdrop{background:#0008}
+form{display:grid;gap:12px;margin-top:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form label{display:grid;gap:4px;font-weight:500;font-size:14px}
+.err{color:var(--bad);min-height:20px;font-size:14px}
+.gate{max-width:380px;width:100%;justify-self:center;margin-top:8vh;text-align:center}
+.gate form{text-align:left}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400}
+.chk input{width:auto}
+.dayrow.full{opacity:.65}
+#loader{position:fixed;top:0;left:0;right:0;height:4px;z-index:100;display:none;background:linear-gradient(90deg,transparent,var(--gold),transparent) no-repeat;background-size:40% 100%;animation:slide 1s linear infinite}
+#loadmsg{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:100;display:none;background:var(--brand);color:var(--brand-ink);padding:8px 16px;border-radius:99px;font-weight:600;box-shadow:0 4px 14px #0003}
+body.busy #loader,body.busy #loadmsg{display:block}
+body.busy button,body.busy .btn{pointer-events:none;opacity:.6}
+@keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
+.dayrow{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.dayrow b{align-self:center;font-size:14px}
+.dayrow small{grid-column:1/-1}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.subnav button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 16px;font-weight:500}
+.subnav button[aria-current="page"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:3px 6px 3px 12px;background:var(--surface)}
+.chip button{border:0;background:none;color:var(--bad);font-size:18px;line-height:1;padding:2px 6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+/* ---------- Responsive: tablets, phones, touch ---------- */
+.toast{max-width:90vw;text-align:center}
+#ver{text-align:center;color:var(--mute);font-size:12px;padding:4px 12px 20px}
+#loadmsg{max-width:90vw;text-align:center}
+@media(min-width:1500px){main{max-width:1400px}}
+@media(max-width:900px){
+  main{padding:16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  table{min-width:0}
+  table thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:10px;background:var(--surface)}
+  td{border:0;padding:4px 0}
+  td[data-label]::before{content:attr(data-label);display:block;font-size:11.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  td:empty{display:none}
+  .tl{min-width:0}
+}
+@media(max-width:640px){
+  .two{grid-template-columns:1fr}
+  main{padding:12px;gap:14px}
+  .panel{padding:12px}
+  .bar h2{flex-basis:100%}
+  .bar label{flex:1 1 calc(50% - 10px);min-width:0}
+  .bar input,.bar select{width:100%;min-width:0}
+  input,select,textarea{font-size:16px}
+  .grid{grid-template-columns:1fr}
+  .dayrow{grid-template-columns:1fr 1fr}
+  .dayrow b{grid-column:1/-1}
+  .subnav button{flex:1 1 auto}
+  .gate{margin-top:3vh}
+  dialog{padding:14px}
+}
+@media(max-width:560px){
+  header{padding:10px 12px;gap:8px}
+  header h1{font-size:18px;flex-basis:100%;min-width:0}
+  nav{width:100%;flex-wrap:wrap}
+  nav button{flex:1 1 auto;padding:8px 6px;font-size:14px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat b{font-size:24px}
+}
+@media(pointer:coarse){
+  .btn,button,select,input[type=date],input[type=email],input[type=search],input[type=password],input:not([type=checkbox]){min-height:42px}
+  .btn.small{min-height:38px}
+  .chip button{min-width:32px;min-height:32px}
+  .chk input{width:20px;height:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loader"></div><div id="loadmsg" role="status" aria-live="polite"></div>
+<header>
+  <h1>SJCDC Room Reservations</h1>
+  <nav aria-label="Switch page">
+    <button id="nReq">Requester</button>
+    <button id="nAdm">Administration</button>
+    <button id="themeBtn" type="button"></button>
+  </nav>
+</header>
+
+<!-- REQUESTER -->
+<main id="vReq">
+  <section class="panel">
+    <div class="bar">
+      <h2>Find an available room</h2>
+      <button class="btn primary" id="newBtn">Request a room</button>
+    </div>
+    <div class="bar" style="margin-top:12px">
+      <label>From date<input type="date" id="fd"></label>
+      <label>To date<input type="date" id="fd2"></label>
+      <label>From<input type="time" id="fs" step="1800" min="07:00" max="21:00" value="09:00"></label>
+      <label>To<input type="time" id="fe" step="1800" min="07:00" max="21:00" value="10:00"></label>
+      <label>Building<select id="fb"></select></label>
+      <label>Floor<select id="ff"></select></label>
+      <label>Search<input type="search" id="fq" placeholder="e.g. lab, 143"></label>
+      <label style="grid-auto-flow:column;align-items:center;gap:6px"><input type="checkbox" id="fa" style="width:auto"> Available only</label>
+    </div>
+    <p id="rc" class="sub" style="margin:12px 0 0"></p>
+    <div id="rooms"></div>
+  </section>
+  <section class="panel">
+    <div class="bar">
+      <h2>All requests</h2>
+      <label>Status<select id="rs"><option value="">All</option><option value="pending">Awaiting approval</option><option value="approved">Approved</option><option value="rejected">Disapproved</option><option value="cancelled">Cancelled</option></select></label>
+      <label>Search<input type="search" id="rq" placeholder="Name, room or purpose"></label>
+    </div>
+    <div class="scroll"><div id="rlist"></div></div>
+  </section>
+</main>
+
+<!-- ADMIN -->
+<main id="vAdm" hidden>
+  <section class="panel gate" id="gate">
+    <h2>Administration</h2>
+    <form id="gf">
+      <label>Email<input type="email" id="ae" autocomplete="username" required></label>
+      <label>Password<input type="password" id="pc" autocomplete="current-password" required></label>
+      <label class="chk"><input type="checkbox" id="showpc"> Show password</label>
+      <div class="err" id="gerr" role="alert"></div>
+      <button class="btn primary">Sign in</button>
+    </form>
+  </section>
+  <div id="adm" hidden style="display:grid;gap:20px">
+    <div class="subnav" id="subnav" role="tablist" aria-label="Administration pages">
+      <button data-t="dash">Dashboard</button>
+      <button data-t="rooms">Rooms</button>
+      <button data-t="depts">Departments</button>
+      <button data-t="cc">CC Emails</button>
+      <button class="btn small" id="out" style="margin-left:auto">Sign out</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <section class="panel">
+      <div class="bar"><h2>Requests to review</h2></div>
+      <div id="queue"></div>
+    </section>
+    <section class="panel" id="manage">
+      <div class="bar"><h2>Manage rooms</h2><label>Search<input type="search" id="mq" placeholder="Room code or name"></label></div>
+      <p class="sub" style="margin:6px 0 0">Add rooms, remove rooms that are no longer used, or mark a room unavailable (for maintenance or events) so requesters can’t book it.</p>
+      <form id="af" class="bar" style="margin-top:12px">
+        <label>Building<select id="ab"></select></label>
+        <label id="nbw" hidden>New building code<input id="nbc" maxlength="4" placeholder="e.g. 5W"></label>
+        <label id="nbn" hidden>New building name<input id="nbname" maxlength="40" placeholder="e.g. 5th Wing"></label>
+        <label>Room number<input id="an" maxlength="10" placeholder="e.g. 143"></label>
+        <label>Description (optional)<input id="ad" maxlength="60" placeholder="e.g. Science Lab"></label>
+        <label>Floor<select id="afl"></select></label>
+        <button class="btn primary">Add room</button>
+        <div class="err" id="aerr" role="alert" style="flex-basis:100%"></div>
+      </form>
+      <div class="scroll"><div id="mlist"></div></div>
+    </section>
+    <section class="panel" id="depts">
+      <div class="bar"><h2>Departments</h2></div>
+      <p class="sub" style="margin:6px 0 0">Requesters pick from this list in the request form.</p>
+      <form id="df2" class="bar" style="margin-top:12px">
+        <label>New department<input id="dn" maxlength="60" placeholder="e.g. Nursing Department"></label>
+        <button class="btn primary">Add department</button>
+        <div class="err" id="dnerr" role="alert" style="flex-basis:100%"></div>
+      </form>
+      <div id="dlist" class="acts" style="margin-top:10px"></div>
+    </section>
+    <section class="panel" id="cc">
+      <div class="bar"><h2>CC email addresses</h2></div>
+      <p class="sub" style="margin:6px 0 0">Requesters pick from this list in the request form. The people they select get a copy of the approval or disapproval email.</p>
+      <form id="cf" class="bar" style="margin-top:12px">
+        <label>Name or office<input id="cn" maxlength="60" placeholder="e.g. Registrar’s Office"></label>
+        <label>Email address<input type="email" id="ce" maxlength="80" placeholder="name@school.edu" required></label>
+        <button class="btn primary">Add email</button>
+        <div class="err" id="cerr" role="alert" style="flex-basis:100%"></div>
+      </form>
+      <div id="clist" class="acts" style="margin-top:10px"></div>
+    </section>
+    <section class="panel">
+      <div class="bar">
+        <h2>All reservations</h2>
+        <label>Status<select id="as"><option value="">All</option><option value="pending">Awaiting approval</option><option value="approved">Approved</option><option value="rejected">Disapproved</option><option value="cancelled">Cancelled</option></select></label>
+        <label>Search<input type="search" id="aq" placeholder="Name, room or purpose"></label>
+      </div>
+      <div class="scroll"><div id="alist"></div></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <h2>Request a room</h2>
+  <form id="f">
+    <label>Room<select id="room" required></select></label>
+    <div class="two"><label>From date<input type="date" id="date" required></label><label>To date<input type="date" id="dateTo" required></label></div>
+    <small id="ndays"></small>
+    <div id="days"></div>
+    <div class="two">
+      <label>Your name<input id="who" maxlength="60" required></label>
+      <label>Email<input type="email" id="contact" maxlength="80" required></label>
+    </div>
+    <div class="two">
+      <label>Department<select id="dept" required></select></label>
+      <label>Attendees<input type="number" id="pax" min="1" value="10" required></label>
+    </div>
+    <fieldset id="ccbox" hidden style="border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0"><legend style="font-weight:500;font-size:14px;padding:0 6px">CC (optional): who should get a copy of the reply email?</legend><div id="cclist" style="display:grid;gap:6px"></div></fieldset>
+    <label>Purpose<input id="why" maxlength="100" placeholder="e.g. Review class for Nursing 2" required></label>
+    <div class="err" id="err" role="alert"></div>
+    <div class="acts" style="justify-content:flex-end">
+      <button type="button" class="btn" id="cancel">Close</button>
+      <button class="btn primary" id="sendBtn">Send request</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="cdlg">
+  <h2>Approve this request?</h2>
+  <form onsubmit="return false">
+    <div id="cinfo"></div>
+    <small>The room will be marked as booked for this time, and the requester will be notified.</small>
+    <div class="acts" style="justify-content:flex-end">
+      <button type="button" class="btn" id="cNo">Go back</button>
+      <button type="button" class="btn ok" id="cYes">Yes, approve</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="ddlg">
+  <h2>Disapprove this request</h2>
+  <form id="df">
+    <div id="dinfo"></div>
+    <label>Remarks: why is it not approved?<textarea id="dwhy" rows="4" maxlength="300" required placeholder="e.g. The room is reserved for an exam at that time."></textarea></label>
+    <div class="err" id="derr" role="alert"></div>
+    <div class="acts" style="justify-content:flex-end">
+      <button type="button" class="btn" id="dNo">Go back</button>
+      <button class="btn bad">Disapprove request</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="mdlg">
+  <h2>Email the requester</h2>
+  <form id="mf" onsubmit="return false">
+    <label>To<input type="email" id="mTo"></label>
+    <label>Subject<input id="mSub"></label>
+    <label>Message<textarea id="mBody" rows="10"></textarea></label>
+    <small>Review the message, then open it in your email app to send it.</small>
+    <div class="acts" style="justify-content:flex-end">
+      <button type="button" class="btn" id="mCopy">Copy message</button>
+      <a class="btn primary" id="mOpen" target="_blank" rel="noopener" style="text-decoration:none">Open in email app</a>
+      <button type="button" class="btn" id="mDone">Done</button>
+    </div>
+  </form>
+</dialog>
+<footer id="ver">SJCDC Room Management System</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== Booking rules: the SAME code runs in the page and on the server (Rules.gs) ===== */
+const Rules=(()=>{
+  const H0=7,H1=21,MAXDAYS=61;
+  const pad=n=>String(n).padStart(2,'0');
+  const mins=t=>{const p=String(t).split(':');return Number(p[0])*60+Number(p[1])};
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parse=s=>{const p=String(s).split('-');return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]),12)};
+  // every date from "from" to "to", inclusive
+  const range=(from,to)=>{
+    const out=[];if(!from)return out;to=to||from;if(to<from)return out;
+    const d=parse(from);
+    while(iso(d)<=to&&out.length<=MAXDAYS+1){out.push(iso(d));d.setDate(d.getDate()+1)}
+    return out;
+  };
+  // one {date,start,end} per reserved day (older requests: same time on every day of the range)
+  const daysOf=b=>(b.days&&b.days.length)?b.days:range(b.date,b.dateTo||b.date).map(d=>({date:d,start:b.start,end:b.end}));
+  const live=b=>b.status==='approved'||b.status==='pending';
+  const clashDay=(x,y)=>x.date===y.date&&mins(x.start)<mins(y.end)&&mins(y.start)<mins(x.end);
+  const conflict=(a,b)=>a.room===b.room&&daysOf(a).some(x=>daysOf(b).some(y=>clashDay(x,y)));
+  // what is already taken in one room on one calendar day
+  const busyOn=(list,room,date,exId)=>{
+    const out=[];
+    list.forEach(o=>{
+      if(o.id===exId||!live(o)||o.room!==room)return;
+      daysOf(o).forEach(d=>{if(d.date===date)out.push({id:o.id,start:d.start,end:d.end,status:o.status,who:o.who})});
+    });
+    return out.sort((a,b)=>mins(a.start)-mins(b.start));
+  };
+  // the 30-minute slots of one day: taken (already booked), past (time already gone today) or free
+  // nowM = minutes since midnight when "date" is today, otherwise -1
+  const slots=(list,room,date,nowM,exId)=>{
+    const busy=busyOn(list,room,date,exId),out=[];
+    for(let t=H0*60;t<H1*60;t+=30){
+      const taken=busy.some(o=>mins(o.start)<t+30&&t<mins(o.end)),past=nowM>=0&&t<nowM;
+      out.push({t,taken,past,free:!taken&&!past});
+    }
+    return out;
+  };
+  // returns '' when the request is valid, otherwise a message for the requester
+  const validate=(b,list,today,f,nowM)=>{
+    f=f||{};const D=f.date||(x=>x),T=f.time||(x=>x);
+    const to=b.dateTo||b.date;
+    if(!b.date||to<b.date)return 'The \u201cTo\u201d date must be the same as or after the \u201cFrom\u201d date.';
+    const days=daysOf(b);
+    if(days.length>MAXDAYS)return 'You can reserve up to '+MAXDAYS+' days at a time. Please shorten the range.';
+    if(b.date<today)return 'Choose today or a future date.';
+    if(b.days&&b.days.length&&b.days.map(d=>d.date).join()!==range(b.date,to).join())return 'The daily schedule does not match the dates.';
+    for(const d of days){
+      if(!d.start||!d.end)return 'Pick a start and end time for every day.';
+      if(mins(d.end)<=mins(d.start))return 'On '+D(d.date)+', the end time must be after the start time.';
+      if(d.date===today&&nowM>=0&&mins(d.start)<nowM)return 'The start time on '+D(d.date)+' has already passed. Pick a later time.';
+      if(mins(d.start)<H0*60||mins(d.end)>H1*60)return 'Rooms can be requested between 7:00 AM and 9:00 PM.';
+      const c=busyOn(list,b.room,d.date,b.id).find(o=>mins(d.start)<mins(o.end)&&mins(o.start)<mins(d.end));
+      if(c)return b.room+' is already '+(c.status==='approved'?'booked':'requested')+' on '+D(d.date)+', '+T(c.start)+' - '+T(c.end)+'. Choose another time or day.';
+    }
+    return '';
+  };
+  return {H0,H1,MAXDAYS,mins,iso,parse,range,daysOf,live,conflict,busyOn,slots,validate};
+})();
+
+const FL={G:'Ground Floor','2':'2nd Floor','3':'3rd Floor','4':'4th Floor','5':'5th Floor','6':'6th Floor'};
+const SRC={
+ '4W':['4th Wing','143|G;144|G;145|G;146|G;147|G;150|G;225|2;226|2;227|2;228|2;229|2;230|2'],
+ '3W':['3rd Wing','MKT|G|Marketing Office;REG|G|Registrar’s Office;105|G|Conference Room;219|2;220|2;221|2;222|2;223|2;312|3;313|3;314|3;315|3;413|4|Laboratory Skills Lab 2, amphitheater type;414|4|Chemistry Lab, high stool chairs;511|5;512|5;513|5|Anaphy Lab;514|5|Micro Para, high stool chairs'],
+ '2W':['2nd Wing','509|5|Psychology Lab;510|5;102|G;103|G;104|G;215|2;216|2;217|2|Computer Lab;308|3|Library 1;307|3|Library 2;306A|3|Room 306-A;306B|3|Room 306-B'],
+ '1W':['1st Wing','301|3;302|3;303|3;304|3;305|3;402|4;403|4;404|4;405|4;501|5;502|5;503|5;504|5;505|5'],
+ 'BE':['Bookend','5|6|Room 5-BE;4|5|Room 4-BE;3|4|Room 3-BE;2|3|Room 2-BE;1|2|Room 1-BE;CL1|G|Computer Lab 1-BE'],
+ 'AUD':['Auditorium','|G|Auditorium']
+};
+const BN={},ROOMS=[];
+for(const b in SRC){BN[b]=SRC[b][0];for(const s of SRC[b][1].split(';')){const[n,f,note]=s.split('|');ROOMS.push({id:n?b+'-'+n:b,b,f,note:note||(/^\d+$/.test(n)&&b!=='BE'?'Room '+n:'')})}}
+const RKEY='sjcdc-rooms-v1';
+
+const CKEY='sjcdc-cc-v1',CCS=[];
+
+const DKEY='sjcdc-depts-v1',DEPTS=['College of Allied Health','College of Business','College of Education','College of Information Technology','Library','Marketing Office','Registrar’s Office','Student Affairs'];
+
+const rm=id=>ROOMS.find(r=>r.id===id)||{id,b:'',f:'',note:''};
+const H0=7,H1=21,KEY='sjcdc-room-requests-v2';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=Rules.iso;
+const mins=Rules.mins;
+const fmt=t=>{const[h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+const fdate=d=>new Date(d+'T00:00').toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric'});
+const dr=b=>fdate(b.date)+(b.dateTo&&b.dateTo!==b.date?' – '+fdate(b.dateTo):'');
+const tr=b=>{const ds=Rules.daysOf(b);if(!ds.length)return fmt(b.start)+' - '+fmt(b.end);const f=ds[0];return ds.every(d=>d.start===f.start&&d.end===f.end)?fmt(f.start)+' - '+fmt(f.end):ds.map(d=>fdate(d.date)+': '+fmt(d.start)+' - '+fmt(d.end)).join('; ')};
+const LBL={pending:'Awaiting approval',approved:'Approved',rejected:'Disapproved',cancelled:'Cancelled'};
+const fts=t=>t?new Date(t).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
+const live=b=>b.status==='approved'||b.status==='pending';
+const OWNER=(()=>{let k='';try{k=localStorage.getItem('sjcdc-owner')||''}catch(e){}if(!k){k=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();try{localStorage.setItem('sjcdc-owner',k)}catch(e){}}return k})();
+let bookings=[],authed=false;
+
+function load(){
+  try{const v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}catch(e){}
+  const d=todayStr(),id=()=>Math.random().toString(36).slice(2,9);
+  return [
+   {id:id(),room:'3W-105',date:d,start:'09:00',end:'12:00',who:'Ana Reyes',contact:'ana@example.com',dept:'Student Affairs',pax:18,why:'Faculty meeting',status:'approved'},
+   {id:id(),room:'2W-217',date:d,start:'13:00',end:'15:00',who:'Mark Cruz',contact:'mark@example.com',dept:'IT',pax:30,why:'Computer exam',status:'pending'},
+   {id:id(),room:'4W-143',date:d,start:'10:00',end:'11:30',who:'Liza Tan',contact:'liza@example.com',dept:'Nursing',pax:35,why:'Review session',status:'pending'}
+  ];
+}
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+const covers=(b,d)=>Rules.daysOf(b).some(x=>x.date===d);
+const overlap=Rules.conflict;
+const clash=(b,ex,onlyApproved)=>bookings.find(o=>o.id!==ex&&(onlyApproved?o.status==='approved':live(o))&&overlap(b,o));
+
+/* ---------- Requester ---------- */
+function setupFilters(){
+  $('#fb').innerHTML='<option value="">All buildings</option>'+Object.entries(BN).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('#ff').innerHTML='<option value="">All floors</option>'+Object.entries(FL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('#fd').value=$('#fd2').value=todayStr();$('#fd2').min=$('#fd').value;
+}
+function renderRooms(){
+  const w={room:'',date:$('#fd').value,dateTo:$('#fd2').value||$('#fd').value,start:$('#fs').value,end:$('#fe').value};
+  if(!w.date||!w.start||!w.end||w.dateTo<w.date||mins(w.end)<=mins(w.start)){$('#rc').textContent='Choose dates (the To date on or after the From date) and a start time that is earlier than the end time.';$('#rooms').innerHTML='';return}
+  const b=$('#fb').value,f=$('#ff').value,q=$('#fq').value.toLowerCase(),only=$('#fa').checked;
+  let n=0,free=0,h='';
+  for(const bk in BN){
+    if(b&&b!==bk)continue;
+    const cards=ROOMS.filter(r=>r.b===bk&&(!f||r.f===f)&&(!q||(r.id+' '+r.note).toLowerCase().includes(q))).map(r=>{
+      const c=r.off?{status:'off'}:clash({...w,room:r.id});
+      const full=!r.off&&Rules.range(w.date,w.dateTo).some(d=>!Rules.slots(bookings,r.id,d,d===todayStr()?nowMin():-1).some(x=>x.free));
+      if(only&&c)return '';
+      n++;if(!c&&!full)free++;
+      return `<article class="card ${c?'busy':''}"><div class="code">${r.id}</div><div class="sub">${esc(r.note||'Classroom')} · ${FL[r.f]}</div>`+
+        (full?'<span class="tag cancelled">No available time</span>':c&&c.status==='off'?'<span class="tag cancelled">Unavailable</span>':c?`<span class="tag ${c.status}">${c.status==='approved'?'Booked':'Requested'} at your chosen time</span>`:'<span class="tag">Available</span>')+sched(r.id,w.date,w.dateTo)+
+        `<div style="margin-top:6px"><button class="btn small primary" data-room="${r.id}" ${(c&&c.status==='off')||full?'disabled':''}>${full?'No available time':c&&c.status!=='off'?'Request another time':'Request this room'}</button></div></article>`}).join('');
+    if(cards)h+=`<h3 style="margin-top:18px">${esc(BN[bk])}</h3><div class="grid">${cards}</div>`;
+  }
+  $('#rc').textContent=`${free} of ${n} rooms available on ${dr(w)}, ${fmt(w.start)} - ${fmt(w.end)}.`;
+  $('#rooms').innerHTML=h||'<p class="empty">No rooms match these filters. Clear a filter to see more rooms.</p>';
+}
+function table(rows,adm){
+  rows=rows.slice().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  if(!rows.length)return '<p class="empty">No requests found.</p>';
+  return '<table><thead><tr><th>When</th><th>Room</th><th>Requested by</th><th>Status</th><th></th></tr></thead><tbody>'+rows.map(b=>{
+    const r=rm(b.room);let a='';
+    if(!adm&&b.status==='pending'&&(b.mine||b.owner===OWNER))a=`<button class="btn small" data-act="cancelled" data-id="${b.id}">Cancel request</button>`;
+    if(adm&&b.status==='approved')a=`<button class="btn small bad" data-act="cancelled" data-id="${b.id}">Revoke</button>`;
+    if(adm&&b.status!=='approved'&&b.status!=='pending')a=`<button class="btn small" data-act="delete" data-id="${b.id}">Delete</button>`;
+    if(adm&&(b.status==='approved'||b.status==='rejected'))a=`<button class="btn small" data-mail="${b.id}">Email requester</button>`+a;
+    return `<tr><td data-label="When">${dr(b)}<br><small>${tr(b)}</small></td><td data-label="Room"><b>${esc(b.room)}</b><br><small>${esc(r.note||FL[r.f]||'')}</small></td><td data-label="Requested by">${esc(b.who)}<br><small>${esc(b.dept||'')}${b.dept?' · ':''}${esc(b.why)}</small><br><small>Requested ${fts(b.created)}</small>${adm?`<br><small>${esc(b.contact)} · ${b.pax} people</small>${b.cc&&b.cc.length?`<br><small>CC: ${esc(b.cc.join(', '))}</small>`:''}`:''}</td><td data-label="Status"><span class="tag ${b.status}">${LBL[b.status]}</span>${b.decided&&(b.status==='approved'||b.status==='rejected')?`<br><small>${b.status==='approved'?'Approved':'Disapproved'} ${fts(b.decided)}</small>`:''}${b.reason?`<br><small>Remarks: ${esc(b.reason)}</small>`:''}</td><td><div class="acts">${a}</div></td></tr>`}).join('')+'</tbody></table>';
+}
+const filt=(s,q)=>bookings.filter(b=>(!s||b.status===s)&&(!q||(b.who+b.why+b.room+(b.dept||'')).toLowerCase().includes(q.toLowerCase())));
+function refreshBuildings(){const s=$('#fb'),c=s.value;s.innerHTML='<option value="">All buildings</option>'+Object.entries(BN).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');if([...s.options].some(o=>o.value===c))s.value=c}
+function renderReq(){refreshBuildings();renderRooms();$('#rlist').innerHTML=table(filt($('#rs').value,$('#rq').value),false)}
+
+/* ---------- Admin ---------- */
+function renderAdm(){setAdmTab(admTab);renderManage();renderDepts();renderCc();
+  const p=bookings.filter(b=>b.status==='pending'),t=todayStr();
+  $('#stats').innerHTML=[['Awaiting approval',p.length],['Approved, upcoming',bookings.filter(b=>b.status==='approved'&&(b.dateTo||b.date)>=t).length],['Approved today',bookings.filter(b=>b.status==='approved'&&covers(b,t)).length],['Disapproved',bookings.filter(b=>b.status==='rejected').length]].map(([l,n])=>`<div class="stat"><b>${n}</b>${l}</div>`).join('');
+  p.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  $('#queue').innerHTML=p.length?p.map(b=>{
+    const c=clash(b,b.id,true),r=rm(b.room);
+    return `<div class="q ${c?'warn':''}"><div><b>${esc(b.room)}</b> · ${esc(r.note||FL[r.f])} · ${dr(b)}, ${tr(b)}</div>
+    <div class="sub">${esc(b.who)}${b.dept?' ('+esc(b.dept)+')':''} · ${esc(b.contact)} · ${b.pax} people${b.cc&&b.cc.length?'<br>CC: '+esc(b.cc.join(', ')):''}<br>${esc(b.why)}<br>Requested ${fts(b.created)}</div>
+    ${c?`<div class="err">Overlaps an approved booking (${fmt(c.start)} - ${fmt(c.end)} by ${esc(c.who)}). Reject this request or revoke the other one first.</div>`:''}
+    <div class="acts"><button class="btn small ok" data-review="approved" data-id="${b.id}" ${c?'disabled':''}>Approve</button><button class="btn small bad" data-review="rejected" data-id="${b.id}">Disapprove</button></div></div>`}).join(''):'<p class="empty">All caught up. No requests are waiting.</p>';
+  $('#alist').innerHTML=table(filt($('#as').value,$('#aq').value),true);
+}
+function act(e){
+  const x=e.target.closest('[data-act]');if(!x)return;
+  const id=x.dataset.id,a=x.dataset.act,b=bookings.find(r=>r.id===id);if(!b)return;
+  if(authed){
+    if(a==='delete')return call('adminDeleteRequest',[id],()=>toast('Deleted.'));
+    if(a==='cancelled')return call('adminCancelRequest',[id],()=>toast('Cancelled.'));
+    return;
+  }
+  if(a==='cancelled'&&b.mine)return call('cancelRequest',[id],()=>toast('Request cancelled.'));
+  toast('Only the person who made this request can cancel it.');
+}
+$('#rlist').addEventListener('click',act);$('#alist').addEventListener('click',act);$('#queue').addEventListener('click',act);
+
+$('#gf').addEventListener('submit',e=>{e.preventDefault();setBusy(true,'Signing in…');rpc('adminLogin',[$('#ae').value.trim(),$('#pc').value]).then(()=>{$('#pc').value='';$('#gerr').textContent='';return refresh()}).catch(er=>{$('#gerr').textContent=er.message}).finally(()=>setBusy(false))});
+$('#out').onclick=()=>{setBusy(true,'Signing out…');rpc('adminLogout',[]).catch(()=>{}).finally(()=>{$('#showpc').checked=false;$('#pc').type='password';refresh().finally(()=>setBusy(false))})};
+
+/* ---------- Form ---------- */
+function openForm(room){
+  $('#room').innerHTML=Object.keys(BN).map(bk=>`<optgroup label="${esc(BN[bk])}">${ROOMS.filter(r=>r.b===bk&&!r.off).map(r=>`<option value="${r.id}">${r.id}${r.note?' – '+esc(r.note):''} (${FL[r.f]})</option>`).join('')}</optgroup>`).join('');
+  if(room)$('#room').value=room;
+  $('#date').value=$('#fd').value||todayStr();$('#date').min=todayStr();$('#dateTo').value=$('#fd2').value||$('#date').value;$('#dateTo').min=$('#date').value;$('#days').innerHTML='';buildDays({s:$('#fs').value,e:$('#fe').value});
+  $('#dept').innerHTML='<option value="">Select department</option>'+DEPTS.map(d=>`<option>${esc(d)}</option>`).join('');
+  $('#cclist').innerHTML=CCS.map(c=>`<label class="chk"><input type="checkbox" value="${esc(c.email)}"> ${esc(c.name)} <small>(${esc(c.email)})</small></label>`).join('');
+  $('#ccbox').hidden=!CCS.length;
+  $('#err').textContent='';$('#dlg').showModal();
+}
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const days=[...document.querySelectorAll('#days .dayrow')].map(r=>({date:r.dataset.d,start:r.querySelector('.ds').value,end:r.querySelector('.de').value}));
+  const b={id:Math.random().toString(36).slice(2,9),room:$('#room').value,date:$('#date').value,dateTo:$('#dateTo').value||$('#date').value,days,start:days[0]?days[0].start:'',end:days[0]?days[0].end:'',who:$('#who').value.trim(),contact:$('#contact').value.trim(),dept:$('#dept').value,pax:+$('#pax').value,why:$('#why').value.trim(),status:'pending',created:Date.now(),owner:OWNER,cc:[...document.querySelectorAll('#cclist input:checked')].map(i=>i.value)};
+  const err=m=>$('#err').textContent=m;
+  if(!rm(b.room).b||rm(b.room).off)return err('That room is not available for requests. Choose another room.');
+  const bad=Rules.validate(b,bookings,todayStr(),{date:fdate,time:fmt},nowMin());
+  if(bad)return err(bad);
+  const sb=$('#sendBtn'),old=sb.textContent;sb.disabled=true;sb.textContent='Sending your request…';
+  call('submitRequest',[JSON.stringify(b)],()=>{sb.textContent=old;$('#dlg').close();$('#f').reset();toast('Request sent. An administrator will review it.')},m=>{sb.textContent=old;sb.disabled=false;err(m)});
+});
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#newBtn').onclick=()=>openForm();
+$('#rooms').addEventListener('click',e=>{const x=e.target.closest('[data-room]');if(x)openForm(x.dataset.room)});
+['fd','fd2','fs','fe','fb','ff','fq','fa'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(i==='fd'&&(!$('#fd2').value||$('#fd2').value<$('#fd').value))$('#fd2').value=$('#fd').value;$('#fd2').min=$('#fd').value;renderRooms()}));
+$('#rs').onchange=$('#rq').oninput=()=>$('#rlist').innerHTML=table(filt($('#rs').value,$('#rq').value),false);
+$('#as').onchange=$('#aq').oninput=()=>$('#alist').innerHTML=table(filt($('#as').value,$('#aq').value),true);
+
+/* ---------- Day schedule on room cards ---------- */
+const MNL=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila'}),MNLT=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Manila',hour:'2-digit',minute:'2-digit',hour12:false});
+const todayStr=()=>MNL.format(new Date());
+const nowMin=()=>{const p=MNLT.format(new Date()).split(':');return (+p[0]%24)*60+(+p[1])};
+const p2=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function sched(id,date,dto){
+  dto=dto||date;
+  const dates=Rules.range(date,dto),multi=dates.length>1,segs=[];
+  dates.forEach(d=>Rules.busyOn(bookings,id,d).forEach(o=>segs.push({d,...o})));
+  const pastM=date===todayStr()?Math.ceil(nowMin()/30)*30:0;
+  if(!segs.length)return '<small>'+(pastM?(pastM>=H1*60?'No more times today.':'No bookings. Free from '+fmt(p2(Math.max(H0*60,pastM)))+' today.'):(multi?'No bookings on these days. Free all day.':'No bookings this day. Free all day.'))+'</small>';
+  const gaps=[];let cur=Math.max(H0*60,pastM);
+  for(const o of segs.slice().sort((x,y)=>mins(x.start)-mins(y.start))){if(mins(o.start)>cur)gaps.push([cur,mins(o.start)]);cur=Math.max(cur,mins(o.end))}
+  if(cur<H1*60)gaps.push([cur,H1*60]);
+  const g=n=>fmt(p2(n));
+  return '<ul class="sl" aria-label="Booked times">'+segs.slice().sort((x,y)=>(x.d+x.start).localeCompare(y.d+y.start)).map(o=>`<li class="${o.status}"><b>${fmt(o.start)} - ${fmt(o.end)}${multi?' ('+fdate(o.d)+')':''}</b><span>${o.status==='approved'?'Booked':'Awaiting approval'}</span></li>`).join('')+'</ul><small>'+(gaps.length?(multi?'Free on every selected day: ':'Free: ')+gaps.map(x=>g(x[0])+' - '+g(x[1])).join(', '):(pastM>=H1*60?'No more times today.':multi?'No time is free on every selected day.':'Fully booked this day.'))+'</small>';
+}
+
+/* ---------- Request form: one row of times per day ---------- */
+const dayRow=d=>`<div class="dayrow" data-d="${d}"><b>${fdate(d)}</b><label>Start<select class="ds" required></select></label><label>End<select class="de" required></select></label><small class="dn"></small></div>`;
+function readDays(){const o={};document.querySelectorAll('#days .dayrow').forEach(r=>o[r.dataset.d]={s:r.querySelector('.ds').value,e:r.querySelector('.de').value});return o}
+function fillEnd(row,keep){
+  const de=row.querySelector('.de'),ds=row.querySelector('.ds'),so=ds.selectedOptions[0];
+  if(!so||so.disabled){de.innerHTML='';return}
+  const s=mins(ds.value),busy=Rules.busyOn(bookings,$('#room').value,row.dataset.d);
+  let h='',blocked=false,first='';
+  for(let t=s+30;t<=H1*60;t+=30){
+    if(!blocked&&busy.some(o=>mins(o.start)<t&&s<mins(o.end)))blocked=true;
+    if(!blocked&&!first)first=p2(t);
+    h+=`<option value="${p2(t)}"${blocked?' disabled':''}>${fmt(p2(t))}${blocked?' (unavailable)':''}</option>`;
+  }
+  de.innerHTML=h;
+  de.value=keep&&[...de.options].some(o=>o.value===keep&&!o.disabled)?keep:first;
+}
+function fillDay(row,keepS,keepE){
+  const d=row.dataset.d,room=$('#room').value,sl=Rules.slots(bookings,room,d,d===todayStr()?nowMin():-1),busy=Rules.busyOn(bookings,room,d);
+  const ds=row.querySelector('.ds'),de=row.querySelector('.de'),first=sl.filter(x=>x.free)[0];
+  ds.disabled=de.disabled=false;
+  ds.innerHTML=sl.map(x=>`<option value="${p2(x.t)}"${x.free?'':' disabled'}>${fmt(p2(x.t))}${x.taken?' (taken)':x.past?' (passed)':''}</option>`).join('');
+  ds.value=keepS&&[...ds.options].some(o=>o.value===keepS&&!o.disabled)?keepS:(first?p2(first.t):'');
+  fillEnd(row,keepE);
+  ds.disabled=de.disabled=!first;
+  row.classList.toggle('full',!first);
+  row.querySelector('.dn').textContent=!first?'No available time on this day (already taken or passed). Choose different dates or another room.':busy.length?'Taken: '+busy.map(o=>`${fmt(o.start)} - ${fmt(o.end)} (${o.status==='approved'?'booked':'awaiting approval'})`).join('; ')+'. Greyed-out times are not available.':'Free all day.';
+}
+function buildDays(init){
+  const from=$('#date').value,to=$('#dateTo').value||from,dates=Rules.range(from,to).slice(0,Rules.MAXDAYS);
+  const prev=readDays(),seed=prev[dates[0]]||Object.values(prev)[0]||init||{};
+  $('#days').innerHTML=dates.length?dates.map(dayRow).join(''):'<small>Choose a valid From and To date.</small>';
+  dates.forEach(d=>{const k=prev[d]||seed;fillDay($('#days').querySelector(`[data-d="${d}"]`),k.s,k.e)});
+  const full=document.querySelectorAll('#days .dayrow.full').length;
+  $('#sendBtn').disabled=!dates.length||full>0;
+  $('#ndays').textContent=dates.length?`Reserving ${dates.length} day${dates.length>1?'s':''}: ${dr({date:from,dateTo:to})}.`+(full?' Some days have no available time, so the request cannot be sent.':' Choose the time for each day.'):'';
+}
+['room','date','dateTo'].forEach(i=>$('#'+i).addEventListener('input',()=>{
+  if(i==='date'){$('#dateTo').min=$('#date').value;if(!$('#dateTo').value||$('#dateTo').value<$('#date').value)$('#dateTo').value=$('#date').value}
+  buildDays()}));
+$('#days').addEventListener('change',e=>{const r=e.target.closest('.dayrow');if(r&&e.target.classList.contains('ds'))fillEnd(r)});
+
+/* ---------- Approve / disapprove ---------- */
+let pend=null;
+const info=b=>{const r=rm(b.room);return `<b>${esc(b.room)}</b>${r.note?' · '+esc(r.note):''}<br>${dr(b)}, ${tr(b)}<br>${esc(b.who)}${b.dept?' ('+esc(b.dept)+')':''} · ${b.pax} people<br>${esc(b.why)}<br><small>Requested ${fts(b.created)}</small>`};
+$('#queue').addEventListener('click',e=>{
+  const x=e.target.closest('[data-review]');if(!x)return;
+  pend=bookings.find(b=>b.id===x.dataset.id);if(!pend)return;
+  if(x.dataset.review==='approved'){
+    if(rm(pend.room).off)return toast('That room is unavailable. Make it available first, or disapprove the request.');
+    if(clash(pend,pend.id,true))return toast('Cannot approve: it overlaps an approved booking.');
+    $('#cinfo').innerHTML=info(pend);$('#cdlg').showModal();
+  }else{
+    $('#dinfo').innerHTML=info(pend);$('#dwhy').value='';$('#derr').textContent='';$('#ddlg').showModal();
+  }
+});
+function decide(status,remarks){
+  const b=pend;if(!b)return;pend=null;
+  call('adminDecide',[b.id,status,remarks||''],r=>toast(r&&r.emailed===false?'Saved, but the email could not be sent. Check the email settings.':(status==='approved'?'Request approved. The requester was emailed.':'Request disapproved. The requester was emailed.')));
+}
+$('#cNo').onclick=()=>$('#cdlg').close();
+$('#cYes').onclick=()=>{$('#cdlg').close();decide('approved')};
+$('#dNo').onclick=()=>$('#ddlg').close();
+$('#df').addEventListener('submit',e=>{
+  e.preventDefault();
+  const t=$('#dwhy').value.trim();
+  if(t.length<5)return $('#derr').textContent='Please write a remark explaining why this request is not approved.';
+  $('#ddlg').close();decide('rejected',t);
+});
+
+/* ---------- Admin pages ---------- */
+let admTab='dash';
+function setAdmTab(t){
+  admTab=t;
+  const show={dash:['stats','queue','alist'],rooms:['manage'],depts:['depts'],cc:['cc']}[t];
+  const el={stats:$('#stats'),queue:$('#queue').closest('section'),alist:$('#alist').closest('section'),manage:$('#manage'),depts:$('#depts'),cc:$('#cc')};
+  for(const k in el)el[k].hidden=!show.includes(k);
+  document.querySelectorAll('#subnav [data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
+}
+$('#subnav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setAdmTab(b.dataset.t)});
+
+/* ---------- Departments ---------- */
+function renderDepts(){
+  $('#dlist').innerHTML=DEPTS.length?DEPTS.map((d,i)=>`<span class="chip">${esc(d)}<button type="button" data-dd="${i}" aria-label="Remove ${esc(d)}">&times;</button></span>`).join(''):'<p class="empty">No departments yet. Add one so requesters can choose it.</p>';
+}
+$('#df2').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('#dn').value.trim(),err=m=>$('#dnerr').textContent=m;
+  if(!v)return err('Enter a department name.');
+  if(DEPTS.some(d=>d.toLowerCase()===v.toLowerCase()))return err('That department is already in the list.');
+  err('');$('#dn').value='';call('adminAddDept',[v],()=>toast('Department added.'),m=>err(m));
+});
+$('#dlist').addEventListener('click',e=>{
+  const x=e.target.closest('[data-dd]');if(!x)return;
+  const d=DEPTS[+x.dataset.dd];call('adminRemoveDept',[d],()=>toast(d+' removed.'));
+});
+
+/* ---------- CC emails ---------- */
+function renderCc(){
+  $('#clist').innerHTML=CCS.length?CCS.map((c,i)=>`<span class="chip">${esc(c.name)} &lt;${esc(c.email)}&gt;<button type="button" data-cc="${i}" aria-label="Remove ${esc(c.email)}">&times;</button></span>`).join(''):'<p class="empty">No CC emails yet. Add one so requesters can select it.</p>';
+}
+$('#cf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=$('#ce').value.trim(),name=$('#cn').value.trim()||email,err=m=>$('#cerr').textContent=m;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err('Enter a valid email address.');
+  if(CCS.some(c=>c.email.toLowerCase()===email.toLowerCase()))return err('That email is already in the list.');
+  err('');$('#cf').reset();call('adminAddCc',[name,email],()=>toast('CC email added.'),m=>err(m));
+});
+$('#clist').addEventListener('click',e=>{
+  const x=e.target.closest('[data-cc]');if(!x)return;
+  const c=CCS[+x.dataset.cc];call('adminRemoveCc',[c.email],()=>toast(c.email+' removed.'));
+});
+
+/* ---------- Manage rooms ---------- */
+function renderManage(){
+  const sel=$('#ab'),cur=sel.value;
+  sel.innerHTML=Object.entries(BN).map(([k,v])=>`<option value="${k}">${esc(v)} (${k})</option>`).join('')+'<option value="__new">+ New building…</option>';
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  $('#nbw').hidden=$('#nbn').hidden=sel.value!=='__new';
+  if(!$('#afl').options.length)$('#afl').innerHTML=Object.entries(FL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  const q=$('#mq').value.toLowerCase();let h='';
+  for(const bk in BN){
+    const rs=ROOMS.filter(r=>r.b===bk&&(!q||(r.id+' '+r.note).toLowerCase().includes(q)));
+    if(!rs.length)continue;
+    h+=`<h3 style="margin-top:16px">${esc(BN[bk])} <small>${rs.filter(r=>!r.off).length} of ${rs.length} available</small></h3><table><tbody>`+rs.map(r=>`<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.note||'Classroom')}<br><small>${FL[r.f]||''}</small></td><td><span class="tag ${r.off?'cancelled':''}">${r.off?'Unavailable':'Available'}</span></td><td><div class="acts"><button class="btn small" data-tog="${esc(r.id)}">${r.off?'Make available':'Mark unavailable'}</button><button class="btn small bad" data-del="${esc(r.id)}">Remove</button></div></td></tr>`).join('')+'</tbody></table>';
+  }
+  $('#mlist').innerHTML=h||'<p class="empty">No rooms match your search.</p>';
+}
+$('#ab').onchange=renderManage;$('#mq').oninput=renderManage;
+$('#af').addEventListener('submit',e=>{
+  e.preventDefault();
+  const err=m=>$('#aerr').textContent=m;
+  const isNew=$('#ab').value==='__new',num=$('#an').value.trim().toUpperCase().replace(/\s+/g,'');
+  let bk=$('#ab').value,bname='';
+  if(isNew){
+    bk=$('#nbc').value.trim().toUpperCase();bname=$('#nbname').value.trim();
+    if(!/^[A-Z0-9]{1,4}$/.test(bk)||!bname)return err('Enter a building code (up to 4 letters or numbers) and a building name.');
+    if(BN[bk])return err('That building code already exists. Choose it from the Building list.');
+  }
+  if(!/^[A-Z0-9-]*$/.test(num))return err('Use only letters, numbers and dashes in the room number.');
+  if(!num&&!isNew)return err('Enter a room number.');
+  const id=num?bk+'-'+num:bk;
+  if(ROOMS.some(r=>r.id===id))return err(id+' already exists.');
+  call('adminAddRoom',[{id,b:bk,bname:isNew?bname:BN[bk],f:$('#afl').value,note:$('#ad').value.trim()}],()=>{$('#af').reset();toast(id+' added.')},m=>err(m));
+});
+$('#mlist').addEventListener('click',e=>{
+  const t=e.target.closest('[data-tog]'),d=e.target.closest('[data-del]');
+  if(t){const r=rm(t.dataset.tog),off=!r.off;call('adminSetRoomStatus',[r.id,off],()=>toast(r.id+(off?' marked unavailable.':' is available again.')))}
+  if(d){const id=d.dataset.del;call('adminRemoveRoom',[id],()=>toast(id+' removed.'))}
+});
+
+/* ---------- Email to requester ---------- */
+function mailText(b){
+  const r=rm(b.room),ok=b.status==='approved',when=`${dr(b)}, ${tr(b)}`,room=b.room+(r.note?' ('+r.note+')':'');
+  const subject=`Room request ${ok?'approved':'not approved'}: ${b.room} on ${dr(b)}`;
+  const body=`Hi ${b.who},\n\n`+(ok
+    ?`Your request for ${room} on ${when} has been approved. Please leave the room tidy for the next group.`
+    :`Your request for ${room} on ${when} was not approved.`+(b.reason?`\n\nReason: ${b.reason}`:'')+`\n\nYou can check other available rooms and send a new request on the SJCDC Room Reservations page.`)+`\n\nThank you,\nSJCDC Administration`;
+  return{subject,body};
+}
+let mailCc='';
+function mailHref(){return 'mailto:'+encodeURIComponent($('#mTo').value)+'?'+(mailCc?'cc='+encodeURIComponent(mailCc)+'&':'')+'subject='+encodeURIComponent($('#mSub').value)+'&body='+encodeURIComponent($('#mBody').value)}
+function openMail(b){
+  const m=mailText(b);
+  $('#mTo').value=b.contact;mailCc=(b.cc||[]).join(',');$('#mSub').value=m.subject;$('#mBody').value=m.body;
+  $('#mOpen').href=mailHref();$('#mdlg').showModal();
+}
+['mTo','mSub','mBody'].forEach(i=>$('#'+i).addEventListener('input',()=>{$('#mOpen').href=mailHref()}));
+$('#mDone').onclick=()=>$('#mdlg').close();
+$('#mCopy').onclick=async()=>{
+  try{await navigator.clipboard.writeText('To: '+$('#mTo').value+'\nSubject: '+$('#mSub').value+'\n\n'+$('#mBody').value);toast('Message copied.')}
+  catch(e){toast('Copy failed. Select the message text and copy it manually.')}
+};
+$('#alist').addEventListener('click',e=>{const x=e.target.closest('[data-mail]');if(x)openMail(bookings.find(b=>b.id===x.dataset.mail))});
+
+/* ---------- Routing ---------- */
+function renderAll(){renderReq();if(authed)renderAdm()}
+function show(){
+  const adm=location.hash==='#administration';
+  $('#vReq').hidden=adm;$('#vAdm').hidden=!adm;
+  $('#nReq').setAttribute('aria-current',adm?'false':'page');$('#nAdm').setAttribute('aria-current',adm?'page':'false');
+  $('#gate').hidden=authed;$('#adm').hidden=!authed;
+  if(adm&&authed)renderAdm();else if(!adm)renderReq();
+}
+$('#nReq').onclick=()=>{location.hash='requester'};
+$('#nAdm').onclick=()=>{location.hash='administration'};
+window.addEventListener('hashchange',show);
+$('#showpc').addEventListener('change',e=>{$('#pc').type=e.target.checked?'text':'password'});
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('sjcdc-theme',t)}catch(e){}
+  $('#themeBtn').textContent=t==='dark'?'\u2600 Light mode':'\u263E Dark mode';
+  $('#themeBtn').setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');
+}
+let savedTheme='light';try{savedTheme=localStorage.getItem('sjcdc-theme')||'light'}catch(e){}
+setTheme(savedTheme);
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+setupFilters();
+/* ---- talking to the API, with a visible loading state ---- */
+const MSG={submitRequest:'Sending your request…',cancelRequest:'Cancelling your request…',adminDecide:'Saving the decision and emailing the requester…',adminCancelRequest:'Cancelling…',adminDeleteRequest:'Deleting…',adminAddRoom:'Adding room…',adminSetRoomStatus:'Updating room…',adminRemoveRoom:'Removing room…',adminAddDept:'Adding department…',adminRemoveDept:'Removing department…',adminAddCc:'Adding email…',adminRemoveCc:'Removing email…'};
+let busyCount=0;
+function setBusy(on,msg){
+  busyCount=Math.max(0,busyCount+(on?1:-1));
+  document.body.classList.toggle('busy',busyCount>0);
+  if(on&&msg)$('#loadmsg').textContent=msg;
+}
+async function rpc(fn,args){
+  let r;
+  try{r=await fetch('/api/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({args})})}
+  catch(e){throw new Error('Cannot reach the server. Check your internet connection and try again.')}
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+  return j.result;
+}
+function call(fn,args,ok,fail){
+  setBusy(true,MSG[fn]||'Saving…');
+  rpc(fn,args)
+    .then(r=>{if(ok)ok(r);return refresh()})
+    .catch(e=>{if(fail)fail(e.message);else toast(e.message);return refresh()})
+    .finally(()=>setBusy(false));
+}
+function applyState(st){
+  authed=!!st.admin;
+  ROOMS.length=0;ROOMS.push(...st.rooms);
+  for(const k in BN)delete BN[k];Object.assign(BN,st.bn);
+  DEPTS.splice(0,DEPTS.length,...st.depts);
+  CCS.splice(0,CCS.length,...st.ccs);
+  bookings=st.bookings;
+}
+async function refresh(){try{applyState(await rpc('getState',[]));show()}catch(e){toast('Could not load data: '+e.message)}}
+show();setBusy(true,'Loading…');refresh().finally(()=>setBusy(false));
+setInterval(()=>{if(!document.querySelector('dialog[open]')&&busyCount===0)refresh()},30000);
+</script>
+</body>
+</html>
