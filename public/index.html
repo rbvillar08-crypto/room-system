@@ -138,21 +138,94 @@ body.busy button,body.busy .btn{pointer-events:none;opacity:.6}
   .chk input{width:20px;height:20px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hright button{background:transparent;color:var(--brand);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-weight:500}
+.who{font-size:14px;color:var(--mute)}
+.land{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start;max-width:1100px}
+.hero{padding:24px 8px}
+.hero h2{font-size:36px;color:var(--brand);margin-bottom:12px}
+.hero p{font-size:17px}
+.points{padding-left:20px;display:grid;gap:10px;margin-top:18px}
+.auth{max-width:460px;width:100%;justify-self:center}
+.auth h3{font-size:20px}
+.auth a{color:var(--brand)}
+.aerr:empty{display:none}
+#statsT td{font-size:22px;font-weight:700}
+@media(max-width:900px){.land{grid-template-columns:1fr}.hero{padding:8px 0}.hero h2{font-size:28px}}
+@media(max-width:560px){.hright{width:100%}.hright button{flex:1 1 auto}.who{flex-basis:100%}}
 </style>
 </head>
 <body>
 <div id="loader"></div><div id="loadmsg" role="status" aria-live="polite"></div>
 <header>
-  <h1>SJCDC Room Reservations</h1>
-  <nav aria-label="Switch page">
-    <button id="nReq">Requester</button>
-    <button id="nAdm">Administration</button>
+  <h1>SJCDC Room Reservation</h1>
+  <div class="hright">
+    <span id="who" class="who" hidden></span>
     <button id="themeBtn" type="button"></button>
-  </nav>
+    <button id="outBtn" type="button" hidden>Sign out</button>
+  </div>
 </header>
 
+<!-- LANDING: sign in / sign up -->
+<main id="vLand" class="land" hidden>
+  <section class="hero">
+    <h2>Room Reservation Management</h2>
+    <p>St. Jude College, Dasmariñas Cavite. See which rooms are free, send a reservation request online, and get the decision in your email.</p>
+    <ul class="points">
+      <li><b>Check availability</b> by date and time for every room.</li>
+      <li><b>Request one day or several days</b>, with different times for each day.</li>
+      <li><b>Get an email</b> as soon as your request is approved or disapproved.</li>
+      <li><b>Track your own requests</b> in one place and cancel the ones still waiting.</li>
+    </ul>
+  </section>
+  <section class="panel auth">
+    <div class="subnav" id="atabs" role="tablist" aria-label="Account"><button data-a="in">Sign in</button><button data-a="up">Sign up</button></div>
+    <form id="fin">
+      <h3>Welcome back</h3>
+      <label>Email<input type="email" id="lemail" autocomplete="username" required></label>
+      <label>Password<input type="password" id="lpass" autocomplete="current-password" required></label>
+      <label class="chk"><input type="checkbox" data-show="lpass"> Show password</label>
+      <div class="err aerr" id="ein" role="alert"></div>
+      <button class="btn primary">Sign in</button>
+      <p class="sub" style="margin:0">Administrators sign in here too. <a href="#" id="toFor">Forgot your password?</a></p>
+    </form>
+    <form id="fup" hidden>
+      <h3>Create your account</h3>
+      <small id="dhint"></small>
+      <label>Full name<input id="sname" autocomplete="name" maxlength="60" required></label>
+      <label>Email<input type="email" id="semail" autocomplete="email" maxlength="80" required></label>
+      <label>Department<select id="sdept" required></select></label>
+      <label>Password<input type="password" id="spass" autocomplete="new-password" minlength="8" required></label>
+      <label>Confirm password<input type="password" id="spass2" autocomplete="new-password" required></label>
+      <label class="chk"><input type="checkbox" data-show="spass spass2"> Show passwords</label>
+      <small>At least 8 characters, with letters and numbers.</small>
+      <div class="err aerr" id="eup" role="alert"></div>
+      <button class="btn primary">Create account</button>
+    </form>
+    <form id="fver" hidden>
+      <h3>Confirm your email</h3>
+      <p class="sub" id="vinfo" style="margin:0"></p>
+      <label>6-digit code<input id="vcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <div class="err aerr" id="ever" role="alert"></div>
+      <div class="acts"><button class="btn primary">Confirm</button><button type="button" class="btn" id="vresend">Send a new code</button><button type="button" class="btn" id="vback">Back</button></div>
+    </form>
+    <form id="ffor" hidden>
+      <h3>Reset your password</h3>
+      <p class="sub" id="finfo" style="margin:0">Enter your email and we will send you a 6-digit code.</p>
+      <label>Email<input type="email" id="femail" required></label>
+      <div id="fstep2" hidden style="display:grid;gap:12px">
+        <label>6-digit code<input id="fcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+        <label>New password<input type="password" id="fpass" autocomplete="new-password"></label>
+        <label class="chk"><input type="checkbox" data-show="fpass"> Show password</label>
+      </div>
+      <div class="err aerr" id="efor" role="alert"></div>
+      <div class="acts"><button class="btn primary" id="fgo">Send code</button><button type="button" class="btn" id="fback">Back to sign in</button></div>
+    </form>
+  </section>
+</main>
+
 <!-- REQUESTER -->
-<main id="vReq">
+<main id="vReq" hidden>
   <section class="panel">
     <div class="bar">
       <h2>Find an available room</h2>
@@ -173,7 +246,7 @@ body.busy button,body.busy .btn{pointer-events:none;opacity:.6}
   </section>
   <section class="panel">
     <div class="bar">
-      <h2>All requests</h2>
+      <h2>My requests</h2>
       <label>Status<select id="rs"><option value="">All</option><option value="pending">Awaiting approval</option><option value="approved">Approved</option><option value="rejected">Disapproved</option><option value="cancelled">Cancelled</option></select></label>
       <label>Search<input type="search" id="rq" placeholder="Name, room or purpose"></label>
     </div>
@@ -183,28 +256,19 @@ body.busy button,body.busy .btn{pointer-events:none;opacity:.6}
 
 <!-- ADMIN -->
 <main id="vAdm" hidden>
-  <section class="panel gate" id="gate">
-    <h2>Administration</h2>
-    <form id="gf">
-      <label>Email<input type="email" id="ae" autocomplete="username" required></label>
-      <label>Password<input type="password" id="pc" autocomplete="current-password" required></label>
-      <label class="chk"><input type="checkbox" id="showpc"> Show password</label>
-      <div class="err" id="gerr" role="alert"></div>
-      <button class="btn primary">Sign in</button>
-    </form>
-  </section>
-  <div id="adm" hidden style="display:grid;gap:20px">
+  <div id="adm" style="display:grid;gap:20px">
     <div class="subnav" id="subnav" role="tablist" aria-label="Administration pages">
       <button data-t="dash">Dashboard</button>
       <button data-t="rooms">Rooms</button>
       <button data-t="depts">Departments</button>
       <button data-t="cc">CC Emails</button>
-      <button class="btn small" id="out" style="margin-left:auto">Sign out</button>
+      <button data-t="users">Users</button>
+      
     </div>
-    <div class="stats" id="stats"></div>
+    <section class="panel" id="stats"><div class="bar"><h2>Summary</h2></div><div class="scroll"><div id="statsT"></div></div></section>
     <section class="panel">
       <div class="bar"><h2>Requests to review</h2></div>
-      <div id="queue"></div>
+      <div class="scroll"><div id="queue"></div></div>
     </section>
     <section class="panel" id="manage">
       <div class="bar"><h2>Manage rooms</h2><label>Search<input type="search" id="mq" placeholder="Room code or name"></label></div>
@@ -229,7 +293,7 @@ body.busy button,body.busy .btn{pointer-events:none;opacity:.6}
         <button class="btn primary">Add department</button>
         <div class="err" id="dnerr" role="alert" style="flex-basis:100%"></div>
       </form>
-      <div id="dlist" class="acts" style="margin-top:10px"></div>
+      <div class="scroll" style="margin-top:10px"><div id="dlist"></div></div>
     </section>
     <section class="panel" id="cc">
       <div class="bar"><h2>CC email addresses</h2></div>
@@ -240,7 +304,12 @@ body.busy button,body.busy .btn{pointer-events:none;opacity:.6}
         <button class="btn primary">Add email</button>
         <div class="err" id="cerr" role="alert" style="flex-basis:100%"></div>
       </form>
-      <div id="clist" class="acts" style="margin-top:10px"></div>
+      <div class="scroll" style="margin-top:10px"><div id="clist"></div></div>
+    </section>
+    <section class="panel" id="users">
+      <div class="bar"><h2>Registered requesters</h2></div>
+      <p class="sub" style="margin:6px 0 0">People who created an account. Removing a person signs them out immediately and they can no longer send or cancel requests. Their past requests stay in the list.</p>
+      <div class="scroll" style="margin-top:10px"><div id="ulist"></div></div>
     </section>
     <section class="panel">
       <div class="bar">
@@ -260,10 +329,7 @@ body.busy button,body.busy .btn{pointer-events:none;opacity:.6}
     <div class="two"><label>From date<input type="date" id="date" required></label><label>To date<input type="date" id="dateTo" required></label></div>
     <small id="ndays"></small>
     <div id="days"></div>
-    <div class="two">
-      <label>Your name<input id="who" maxlength="60" required></label>
-      <label>Email<input type="email" id="contact" maxlength="80" required></label>
-    </div>
+    <p class="sub" id="reqas" style="margin:0"></p>
     <div class="two">
       <label>Department<select id="dept" required></select></label>
       <label>Attendees<input type="number" id="pax" min="1" value="10" required></label>
@@ -409,7 +475,8 @@ const LBL={pending:'Awaiting approval',approved:'Approved',rejected:'Disapproved
 const fts=t=>t?new Date(t).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'—';
 const live=b=>b.status==='approved'||b.status==='pending';
 const OWNER=(()=>{let k='';try{k=localStorage.getItem('sjcdc-owner')||''}catch(e){}if(!k){k=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();try{localStorage.setItem('sjcdc-owner',k)}catch(e){}}return k})();
-let bookings=[],authed=false;
+let bookings=[],authed=false,ME=null,AUTH={domains:[],verification:false,depts:[],reset:false};
+const USERS=[];
 
 function load(){
   try{const v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}catch(e){}
@@ -455,29 +522,27 @@ function renderRooms(){
 function table(rows,adm){
   rows=rows.slice().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   if(!rows.length)return '<p class="empty">No requests found.</p>';
-  return '<table><thead><tr><th>When</th><th>Room</th><th>Requested by</th><th>Status</th><th></th></tr></thead><tbody>'+rows.map(b=>{
+  return '<table><thead><tr><th>When</th><th>Room</th><th>'+(adm?'Requested by':'Details')+'</th><th>Status</th><th></th></tr></thead><tbody>'+rows.map(b=>{
     const r=rm(b.room);let a='';
     if(!adm&&b.status==='pending'&&(b.mine||b.owner===OWNER))a=`<button class="btn small" data-act="cancelled" data-id="${b.id}">Cancel request</button>`;
     if(adm&&b.status==='approved')a=`<button class="btn small bad" data-act="cancelled" data-id="${b.id}">Revoke</button>`;
     if(adm&&b.status!=='approved'&&b.status!=='pending')a=`<button class="btn small" data-act="delete" data-id="${b.id}">Delete</button>`;
     if(adm&&(b.status==='approved'||b.status==='rejected'))a=`<button class="btn small" data-mail="${b.id}">Email requester</button>`+a;
-    return `<tr><td data-label="When">${dr(b)}<br><small>${tr(b)}</small></td><td data-label="Room"><b>${esc(b.room)}</b><br><small>${esc(r.note||FL[r.f]||'')}</small></td><td data-label="Requested by">${esc(b.who)}<br><small>${esc(b.dept||'')}${b.dept?' · ':''}${esc(b.why)}</small><br><small>Requested ${fts(b.created)}</small>${adm?`<br><small>${esc(b.contact)} · ${b.pax} people</small>${b.cc&&b.cc.length?`<br><small>CC: ${esc(b.cc.join(', '))}</small>`:''}`:''}</td><td data-label="Status"><span class="tag ${b.status}">${LBL[b.status]}</span>${b.decided&&(b.status==='approved'||b.status==='rejected')?`<br><small>${b.status==='approved'?'Approved':'Disapproved'} ${fts(b.decided)}</small>`:''}${b.reason?`<br><small>Remarks: ${esc(b.reason)}</small>`:''}</td><td><div class="acts">${a}</div></td></tr>`}).join('')+'</tbody></table>';
+    return `<tr><td data-label="When">${dr(b)}<br><small>${tr(b)}</small></td><td data-label="Room"><b>${esc(b.room)}</b><br><small>${esc(r.note||FL[r.f]||'')}</small></td><td data-label="${adm?'Requested by':'Details'}">${esc(b.who)}<br><small>${esc(b.dept||'')}${b.dept?' · ':''}${esc(b.why)}</small><br><small>Requested ${fts(b.created)}</small>${adm?`<br><small>${esc(b.contact)} · ${b.pax} people</small>${b.cc&&b.cc.length?`<br><small>CC: ${esc(b.cc.join(', '))}</small>`:''}`:''}</td><td data-label="Status"><span class="tag ${b.status}">${LBL[b.status]}</span>${b.decided&&(b.status==='approved'||b.status==='rejected')?`<br><small>${b.status==='approved'?'Approved':'Disapproved'} ${fts(b.decided)}</small>`:''}${b.reason?`<br><small>Remarks: ${esc(b.reason)}</small>`:''}</td><td><div class="acts">${a}</div></td></tr>`}).join('')+'</tbody></table>';
 }
 const filt=(s,q)=>bookings.filter(b=>(!s||b.status===s)&&(!q||(b.who+b.why+b.room+(b.dept||'')).toLowerCase().includes(q.toLowerCase())));
 function refreshBuildings(){const s=$('#fb'),c=s.value;s.innerHTML='<option value="">All buildings</option>'+Object.entries(BN).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');if([...s.options].some(o=>o.value===c))s.value=c}
-function renderReq(){refreshBuildings();renderRooms();$('#rlist').innerHTML=table(filt($('#rs').value,$('#rq').value),false)}
+function renderReq(){refreshBuildings();renderRooms();$('#rlist').innerHTML=table(filt($('#rs').value,$('#rq').value).filter(b=>b.mine),false)}
 
 /* ---------- Admin ---------- */
-function renderAdm(){setAdmTab(admTab);renderManage();renderDepts();renderCc();
+function renderAdm(){setAdmTab(admTab);renderManage();renderDepts();renderCc();renderUsers();
   const p=bookings.filter(b=>b.status==='pending'),t=todayStr();
-  $('#stats').innerHTML=[['Awaiting approval',p.length],['Approved, upcoming',bookings.filter(b=>b.status==='approved'&&(b.dateTo||b.date)>=t).length],['Approved today',bookings.filter(b=>b.status==='approved'&&covers(b,t)).length],['Disapproved',bookings.filter(b=>b.status==='rejected').length]].map(([l,n])=>`<div class="stat"><b>${n}</b>${l}</div>`).join('');
+  const SUM=[['Awaiting approval',p.length],['Approved, upcoming',bookings.filter(b=>b.status==='approved'&&(b.dateTo||b.date)>=t).length],['Approved today',bookings.filter(b=>b.status==='approved'&&covers(b,t)).length],['Disapproved',bookings.filter(b=>b.status==='rejected').length]];
+  $('#statsT').innerHTML='<table><thead><tr>'+SUM.map(x=>'<th>'+x[0]+'</th>').join('')+'</tr></thead><tbody><tr>'+SUM.map(x=>'<td data-label="'+x[0]+'">'+x[1]+'</td>').join('')+'</tr></tbody></table>';
   p.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-  $('#queue').innerHTML=p.length?p.map(b=>{
+  $('#queue').innerHTML=p.length?'<table><thead><tr><th>Room</th><th>When</th><th>Requester</th><th>Purpose</th><th>Requested</th><th></th></tr></thead><tbody>'+p.map(b=>{
     const c=clash(b,b.id,true),r=rm(b.room);
-    return `<div class="q ${c?'warn':''}"><div><b>${esc(b.room)}</b> · ${esc(r.note||FL[r.f])} · ${dr(b)}, ${tr(b)}</div>
-    <div class="sub">${esc(b.who)}${b.dept?' ('+esc(b.dept)+')':''} · ${esc(b.contact)} · ${b.pax} people${b.cc&&b.cc.length?'<br>CC: '+esc(b.cc.join(', ')):''}<br>${esc(b.why)}<br>Requested ${fts(b.created)}</div>
-    ${c?`<div class="err">Overlaps an approved booking (${fmt(c.start)} - ${fmt(c.end)} by ${esc(c.who)}). Reject this request or revoke the other one first.</div>`:''}
-    <div class="acts"><button class="btn small ok" data-review="approved" data-id="${b.id}" ${c?'disabled':''}>Approve</button><button class="btn small bad" data-review="rejected" data-id="${b.id}">Disapprove</button></div></div>`}).join(''):'<p class="empty">All caught up. No requests are waiting.</p>';
+    return `<tr><td data-label="Room"><b>${esc(b.room)}</b><br><small>${esc(r.note||FL[r.f]||'')}</small></td><td data-label="When">${dr(b)}<br><small>${tr(b)}</small></td><td data-label="Requester">${esc(b.who)}<br><small>${esc(b.dept||'')}</small><br><small>${esc(b.contact)} · ${b.pax} people</small>${b.cc&&b.cc.length?`<br><small>CC: ${esc(b.cc.join(', '))}</small>`:''}</td><td data-label="Purpose">${esc(b.why)}</td><td data-label="Requested">${fts(b.created)}</td><td><div class="acts"><button class="btn small ok" data-review="approved" data-id="${b.id}" ${c?'disabled':''}>Approve</button><button class="btn small bad" data-review="rejected" data-id="${b.id}">Disapprove</button></div>${c?'<small class="err">Overlaps an approved booking.</small>':''}</td></tr>`}).join('')+'</tbody></table>':'<p class="empty">All caught up. No requests are waiting.</p>';
   $('#alist').innerHTML=table(filt($('#as').value,$('#aq').value),true);
 }
 function act(e){
@@ -493,8 +558,12 @@ function act(e){
 }
 $('#rlist').addEventListener('click',act);$('#alist').addEventListener('click',act);$('#queue').addEventListener('click',act);
 
-$('#gf').addEventListener('submit',e=>{e.preventDefault();setBusy(true,'Signing in…');rpc('adminLogin',[$('#ae').value.trim(),$('#pc').value]).then(()=>{$('#pc').value='';$('#gerr').textContent='';return refresh()}).catch(er=>{$('#gerr').textContent=er.message}).finally(()=>setBusy(false))});
-$('#out').onclick=()=>{setBusy(true,'Signing out…');rpc('adminLogout',[]).catch(()=>{}).finally(()=>{$('#showpc').checked=false;$('#pc').type='password';refresh().finally(()=>setBusy(false))})};
+async function doLogout(){
+  setBusy(true,'Signing out…');
+  try{await rpc('logout',[])}catch(e){}
+  await refresh();setBusy(false);authView('in');
+}
+$('#outBtn').onclick=doLogout;
 
 /* ---------- Form ---------- */
 function openForm(room){
@@ -504,12 +573,14 @@ function openForm(room){
   $('#dept').innerHTML='<option value="">Select department</option>'+DEPTS.map(d=>`<option>${esc(d)}</option>`).join('');
   $('#cclist').innerHTML=CCS.map(c=>`<label class="chk"><input type="checkbox" value="${esc(c.email)}"> ${esc(c.name)} <small>(${esc(c.email)})</small></label>`).join('');
   $('#ccbox').hidden=!CCS.length;
+  $('#dept').value=DEPTS.includes(ME.department)?ME.department:'';
+  $('#reqas').innerHTML='Requesting as <b>'+esc(ME.name)+'</b> ('+esc(ME.email)+'). The decision will be emailed to this address.';
   $('#err').textContent='';$('#dlg').showModal();
 }
 $('#f').addEventListener('submit',e=>{
   e.preventDefault();
   const days=[...document.querySelectorAll('#days .dayrow')].map(r=>({date:r.dataset.d,start:r.querySelector('.ds').value,end:r.querySelector('.de').value}));
-  const b={id:Math.random().toString(36).slice(2,9),room:$('#room').value,date:$('#date').value,dateTo:$('#dateTo').value||$('#date').value,days,start:days[0]?days[0].start:'',end:days[0]?days[0].end:'',who:$('#who').value.trim(),contact:$('#contact').value.trim(),dept:$('#dept').value,pax:+$('#pax').value,why:$('#why').value.trim(),status:'pending',created:Date.now(),owner:OWNER,cc:[...document.querySelectorAll('#cclist input:checked')].map(i=>i.value)};
+  const b={id:Math.random().toString(36).slice(2,9),room:$('#room').value,date:$('#date').value,dateTo:$('#dateTo').value||$('#date').value,days,start:days[0]?days[0].start:'',end:days[0]?days[0].end:'',who:ME.name,contact:ME.email,dept:$('#dept').value,pax:+$('#pax').value,why:$('#why').value.trim(),status:'pending',created:Date.now(),owner:OWNER,cc:[...document.querySelectorAll('#cclist input:checked')].map(i=>i.value)};
   const err=m=>$('#err').textContent=m;
   if(!rm(b.room).b||rm(b.room).off)return err('That room is not available for requests. Choose another room.');
   const bad=Rules.validate(b,bookings,todayStr(),{date:fdate,time:fmt},nowMin());
@@ -521,7 +592,7 @@ $('#cancel').onclick=()=>$('#dlg').close();
 $('#newBtn').onclick=()=>openForm();
 $('#rooms').addEventListener('click',e=>{const x=e.target.closest('[data-room]');if(x)openForm(x.dataset.room)});
 ['fd','fd2','fs','fe','fb','ff','fq','fa'].forEach(i=>$('#'+i).addEventListener('input',()=>{if(i==='fd'&&(!$('#fd2').value||$('#fd2').value<$('#fd').value))$('#fd2').value=$('#fd').value;$('#fd2').min=$('#fd').value;renderRooms()}));
-$('#rs').onchange=$('#rq').oninput=()=>$('#rlist').innerHTML=table(filt($('#rs').value,$('#rq').value),false);
+$('#rs').onchange=$('#rq').oninput=()=>$('#rlist').innerHTML=table(filt($('#rs').value,$('#rq').value).filter(b=>b.mine),false);
 $('#as').onchange=$('#aq').oninput=()=>$('#alist').innerHTML=table(filt($('#as').value,$('#aq').value),true);
 
 /* ---------- Day schedule on room cards ---------- */
@@ -615,8 +686,8 @@ $('#df').addEventListener('submit',e=>{
 let admTab='dash';
 function setAdmTab(t){
   admTab=t;
-  const show={dash:['stats','queue','alist'],rooms:['manage'],depts:['depts'],cc:['cc']}[t];
-  const el={stats:$('#stats'),queue:$('#queue').closest('section'),alist:$('#alist').closest('section'),manage:$('#manage'),depts:$('#depts'),cc:$('#cc')};
+  const show={dash:['stats','queue','alist'],rooms:['manage'],depts:['depts'],cc:['cc'],users:['users']}[t];
+  const el={stats:$('#stats'),queue:$('#queue').closest('section'),alist:$('#alist').closest('section'),manage:$('#manage'),depts:$('#depts'),cc:$('#cc'),users:$('#users')};
   for(const k in el)el[k].hidden=!show.includes(k);
   document.querySelectorAll('#subnav [data-t]').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));
 }
@@ -624,7 +695,7 @@ $('#subnav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');i
 
 /* ---------- Departments ---------- */
 function renderDepts(){
-  $('#dlist').innerHTML=DEPTS.length?DEPTS.map((d,i)=>`<span class="chip">${esc(d)}<button type="button" data-dd="${i}" aria-label="Remove ${esc(d)}">&times;</button></span>`).join(''):'<p class="empty">No departments yet. Add one so requesters can choose it.</p>';
+  $('#dlist').innerHTML=DEPTS.length?'<table><thead><tr><th>Department</th><th></th></tr></thead><tbody>'+DEPTS.map((d,i)=>`<tr><td data-label="Department">${esc(d)}</td><td><button type="button" class="btn small bad" data-dd="${i}">Remove</button></td></tr>`).join('')+'</tbody></table>':'<p class="empty">No departments yet. Add one so requesters can choose it.</p>';
 }
 $('#df2').addEventListener('submit',e=>{
   e.preventDefault();
@@ -640,7 +711,7 @@ $('#dlist').addEventListener('click',e=>{
 
 /* ---------- CC emails ---------- */
 function renderCc(){
-  $('#clist').innerHTML=CCS.length?CCS.map((c,i)=>`<span class="chip">${esc(c.name)} &lt;${esc(c.email)}&gt;<button type="button" data-cc="${i}" aria-label="Remove ${esc(c.email)}">&times;</button></span>`).join(''):'<p class="empty">No CC emails yet. Add one so requesters can select it.</p>';
+  $('#clist').innerHTML=CCS.length?'<table><thead><tr><th>Name or office</th><th>Email</th><th></th></tr></thead><tbody>'+CCS.map((c,i)=>`<tr><td data-label="Name or office">${esc(c.name)}</td><td data-label="Email">${esc(c.email)}</td><td><button type="button" class="btn small bad" data-cc="${i}">Remove</button></td></tr>`).join('')+'</tbody></table>':'<p class="empty">No CC emails yet. Add one so requesters can select it.</p>';
 }
 $('#cf').addEventListener('submit',e=>{
   e.preventDefault();
@@ -652,6 +723,17 @@ $('#cf').addEventListener('submit',e=>{
 $('#clist').addEventListener('click',e=>{
   const x=e.target.closest('[data-cc]');if(!x)return;
   const c=CCS[+x.dataset.cc];call('adminRemoveCc',[c.email],()=>toast(c.email+' removed.'));
+});
+
+/* ---------- Registered requesters (admin) ---------- */
+function renderUsers(){
+  $('#ulist').innerHTML=USERS.length?'<table><thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th>Joined</th><th>Last sign-in</th><th></th></tr></thead><tbody>'+USERS.map(u=>`<tr><td data-label="Name">${esc(u.name)}</td><td data-label="Email">${esc(u.email)}</td><td data-label="Department">${esc(u.department||'')}</td><td data-label="Status"><span class="tag ${u.verified?'':'pending'}">${u.verified?'Confirmed':'Not confirmed'}</span></td><td data-label="Joined">${fts(u.created)}</td><td data-label="Last sign-in">${u.last?fts(u.last):'Never'}</td><td><button type="button" class="btn small bad" data-ru="${u.id}">Remove</button></td></tr>`).join('')+'</tbody></table>':'<p class="empty">No requesters have signed up yet.</p>';
+}
+$('#ulist').addEventListener('click',e=>{
+  const x=e.target.closest('[data-ru]');if(!x)return;
+  if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Click again to confirm';setTimeout(()=>{x.dataset.sure='';x.textContent='Remove'},4000);return}
+  const u=USERS.find(v=>String(v.id)===x.dataset.ru);
+  call('adminRemoveUser',[+x.dataset.ru],()=>toast((u?u.email:'User')+' removed.'));
 });
 
 /* ---------- Manage rooms ---------- */
@@ -716,19 +798,78 @@ $('#mCopy').onclick=async()=>{
 };
 $('#alist').addEventListener('click',e=>{const x=e.target.closest('[data-mail]');if(x)openMail(bookings.find(b=>b.id===x.dataset.mail))});
 
-/* ---------- Routing ---------- */
-function renderAll(){renderReq();if(authed)renderAdm()}
+/* ---------- Pages: landing (signed out), requester, administration ---------- */
 function show(){
-  const adm=location.hash==='#administration';
-  $('#vReq').hidden=adm;$('#vAdm').hidden=!adm;
-  $('#nReq').setAttribute('aria-current',adm?'false':'page');$('#nAdm').setAttribute('aria-current',adm?'page':'false');
-  $('#gate').hidden=authed;$('#adm').hidden=!authed;
-  if(adm&&authed)renderAdm();else if(!adm)renderReq();
+  const role=ME&&ME.role;
+  $('#vLand').hidden=!!role;$('#vReq').hidden=role!=='user';$('#vAdm').hidden=role!=='admin';
+  $('#who').hidden=!role;$('#outBtn').hidden=!role;
+  if(role)$('#who').textContent=(role==='admin'?'Administrator':ME.name)+' · '+ME.email;
+  if(role==='user')renderReq();else if(role==='admin')renderAdm();else renderLanding();
 }
-$('#nReq').onclick=()=>{location.hash='requester'};
-$('#nAdm').onclick=()=>{location.hash='administration'};
-window.addEventListener('hashchange',show);
-$('#showpc').addEventListener('change',e=>{$('#pc').type=e.target.checked?'text':'password'});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.show)t.dataset.show.split(' ').forEach(id=>{$('#'+id).type=t.checked?'text':'password'})});
+
+/* ---------- Landing: sign in, sign up, confirm email, forgot password ---------- */
+let pendingEmail='',forStep2=false;
+function authView(v){
+  for(const k of ['in','up','ver','for'])$('#f'+k).hidden=k!==v;
+  document.querySelectorAll('#atabs [data-a]').forEach(b=>b.setAttribute('aria-current',b.dataset.a===v?'page':'false'));
+  $('#atabs').hidden=v==='ver'||v==='for';
+  document.querySelectorAll('.aerr').forEach(x=>x.textContent='');
+}
+function renderLanding(){
+  const sel=$('#sdept'),cur=sel.value;
+  sel.innerHTML='<option value="">Select your department</option>'+AUTH.depts.map(d=>`<option>${esc(d)}</option>`).join('');
+  if(cur)sel.value=cur;
+  $('#dhint').textContent=AUTH.domains.length?'Use your school email ('+AUTH.domains.map(d=>'@'+d).join(' or ')+').':'';
+  $('#toFor').hidden=!AUTH.reset;
+  if(!$('#atabs').dataset.init){authView('in');$('#atabs').dataset.init='1'}
+}
+function toVerify(msg){authView('ver');$('#vinfo').textContent=msg;$('#vcode').value='';$('#vcode').focus()}
+$('#atabs').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)authView(b.dataset.a)});
+$('#toFor').addEventListener('click',e=>{e.preventDefault();forStep2=false;$('#fstep2').hidden=true;$('#fgo').textContent='Send code';$('#femail').value=$('#lemail').value;authView('for')});
+$('#fback').onclick=()=>authView('in');$('#vback').onclick=()=>authView('in');
+async function enter(role){await refresh();if(ME)toast('Welcome, '+ME.name+'.')}
+$('#fin').addEventListener('submit',async e=>{
+  e.preventDefault();const err=m=>$('#ein').textContent=m;err('');
+  setBusy(true,'Signing in…');
+  try{await rpc('login',[$('#lemail').value.trim(),$('#lpass').value]);$('#lpass').value='';await enter()}
+  catch(ex){if(ex.tag==='VERIFY'){pendingEmail=$('#lemail').value.trim();toVerify('Enter the 6-digit code we sent to '+pendingEmail+'.')}else err(ex.message)}
+  finally{setBusy(false)}
+});
+$('#fup').addEventListener('submit',async e=>{
+  e.preventDefault();const err=m=>$('#eup').textContent=m;err('');
+  if($('#spass').value!==$('#spass2').value)return err('The two passwords do not match.');
+  setBusy(true,'Creating your account…');
+  try{
+    const r=await rpc('signUp',[$('#sname').value,$('#semail').value,$('#spass').value,$('#sdept').value]);
+    $('#spass').value=$('#spass2').value='';
+    if(r&&r.needsVerification){pendingEmail=$('#semail').value.trim();toVerify('We sent a 6-digit code to '+pendingEmail+'. It expires in 15 minutes.')}
+    else await enter();
+  }catch(ex){err(ex.message)}finally{setBusy(false)}
+});
+$('#fver').addEventListener('submit',async e=>{
+  e.preventDefault();const err=m=>$('#ever').textContent=m;err('');
+  setBusy(true,'Checking the code…');
+  try{await rpc('verifyEmail',[pendingEmail,$('#vcode').value.trim()]);await enter()}catch(ex){err(ex.message)}finally{setBusy(false)}
+});
+$('#vresend').onclick=async()=>{
+  setBusy(true,'Sending a new code…');
+  try{await rpc('resendCode',[pendingEmail]);toast('A new code was sent if the email needs one.')}catch(ex){$('#ever').textContent=ex.message}finally{setBusy(false)}
+};
+$('#ffor').addEventListener('submit',async e=>{
+  e.preventDefault();const err=m=>$('#efor').textContent=m;err('');
+  setBusy(true,forStep2?'Saving your new password…':'Sending the code…');
+  try{
+    if(!forStep2){
+      await rpc('forgotPassword',[$('#femail').value.trim()]);
+      forStep2=true;$('#fstep2').hidden=false;$('#fgo').textContent='Save new password';
+      $('#finfo').textContent='If that email has an account, we sent a 6-digit code. Enter it below with your new password.';
+    }else{
+      await rpc('resetPassword',[$('#femail').value.trim(),$('#fcode').value.trim(),$('#fpass').value]);$('#fpass').value='';await enter();
+    }
+  }catch(ex){err(ex.message)}finally{setBusy(false)}
+});
+
 function setTheme(t){
   document.documentElement.setAttribute('data-theme',t);
   try{localStorage.setItem('sjcdc-theme',t)}catch(e){}
@@ -740,7 +881,7 @@ setTheme(savedTheme);
 $('#themeBtn').onclick=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 setupFilters();
 /* ---- talking to the API, with a visible loading state ---- */
-const MSG={submitRequest:'Sending your request…',cancelRequest:'Cancelling your request…',adminDecide:'Saving the decision and emailing the requester…',adminCancelRequest:'Cancelling…',adminDeleteRequest:'Deleting…',adminAddRoom:'Adding room…',adminSetRoomStatus:'Updating room…',adminRemoveRoom:'Removing room…',adminAddDept:'Adding department…',adminRemoveDept:'Removing department…',adminAddCc:'Adding email…',adminRemoveCc:'Removing email…'};
+const MSG={submitRequest:'Sending your request…',cancelRequest:'Cancelling your request…',adminDecide:'Saving the decision and emailing the requester…',adminCancelRequest:'Cancelling…',adminDeleteRequest:'Deleting…',adminAddRoom:'Adding room…',adminSetRoomStatus:'Updating room…',adminRemoveRoom:'Removing room…',adminAddDept:'Adding department…',adminRemoveDept:'Removing department…',adminAddCc:'Adding email…',adminRemoveCc:'Removing email…',adminRemoveUser:'Removing user…'};
 let busyCount=0;
 function setBusy(on,msg){
   busyCount=Math.max(0,busyCount+(on?1:-1));
@@ -752,7 +893,7 @@ async function rpc(fn,args){
   try{r=await fetch('/api/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({args})})}
   catch(e){throw new Error('Cannot reach the server. Check your internet connection and try again.')}
   let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok)throw new Error(j.error||'Something went wrong. Please try again.');
+  if(!r.ok){const er=new Error(j.error||'Something went wrong. Please try again.');er.tag=j.tag;throw er}
   return j.result;
 }
 function call(fn,args,ok,fail){
@@ -763,16 +904,18 @@ function call(fn,args,ok,fail){
     .finally(()=>setBusy(false));
 }
 function applyState(st){
-  authed=!!st.admin;
+  ME=st.me||null;authed=!!(ME&&ME.role==='admin');
+  if(!ME){AUTH=st.auth||AUTH;ROOMS.length=0;bookings=[];USERS.length=0;return}
   ROOMS.length=0;ROOMS.push(...st.rooms);
   for(const k in BN)delete BN[k];Object.assign(BN,st.bn);
   DEPTS.splice(0,DEPTS.length,...st.depts);
   CCS.splice(0,CCS.length,...st.ccs);
+  USERS.splice(0,USERS.length,...(st.users||[]));
   bookings=st.bookings;
 }
-async function refresh(){try{applyState(await rpc('getState',[]));show()}catch(e){toast('Could not load data: '+e.message)}}
-show();setBusy(true,'Loading…');refresh().finally(()=>setBusy(false));
-setInterval(()=>{if(!document.querySelector('dialog[open]')&&busyCount===0)refresh()},30000);
+async function refresh(){try{applyState(await rpc('getState',[]));show()}catch(e){toast('Could not load data: '+e.message);show()}}
+setBusy(true,'Loading…');refresh().finally(()=>setBusy(false));
+setInterval(()=>{if(ME&&!document.querySelector('dialog[open]')&&busyCount===0)refresh()},30000);
 </script>
 </body>
 </html>
