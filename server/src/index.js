@@ -24,7 +24,8 @@ app.use(cookieParser());
 const limit = (windowMs, max) => rateLimit({ windowMs, limit: max, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Please try again later.' } });
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', limit(15 * 60 * 1000, 600));
-app.use('/api/rpc/adminLogin', limit(15 * 60 * 1000, 10));       // slows down password guessing
+app.use('/api/rpc/login', limit(15 * 60 * 1000, 10));            // slows down password guessing
+['signUp', 'verifyEmail', 'resendCode', 'forgotPassword', 'resetPassword'].forEach(f => app.use('/api/rpc/' + f, limit(15 * 60 * 1000, 20)));
 app.use('/api/rpc/submitRequest', limit(60 * 60 * 1000, 30));    // slows down spam requests
 
 // Only your own website may send changes (blocks other sites from posting to the API)
@@ -35,17 +36,20 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-// Who is calling? Every browser gets a private random id (cookie); administrators also carry a signed login cookie.
+// Who is calling? Signed-in administrators and requesters carry a signed login cookie.
+// The account is looked up again on EVERY request, so a removed account stops working immediately.
 app.use('/api', async (req, res, next) => {
   try {
-    let rid = req.cookies.rid;
-    if (!/^[a-f0-9]{48}$/.test(rid || '')) { rid = crypto.randomBytes(24).toString('hex'); res.cookie('rid', rid, { ...cookieOpts, maxAge: 365 * 864e5 }); }
-    req.owner = rid; req.admin = null;
+    req.admin = null; req.user = null;
+    const read = name => { try { return jwt.verify(req.cookies[name], process.env.JWT_SECRET); } catch (e) { return null; } };
     if (req.cookies.adm) {
-      try {
-        const p = jwt.verify(req.cookies.adm, process.env.JWT_SECRET);
-        req.admin = (await pool.query('SELECT id, email FROM admins WHERE id=$1', [p.id])).rows[0] || null;
-      } catch (e) { /* expired or invalid cookie: treat as signed out */ }
+      const p = read('adm');
+      if (p && p.id) req.admin = (await pool.query('SELECT id, email FROM admins WHERE id=$1', [p.id])).rows[0] || null;
+    }
+    if (!req.admin && req.cookies.usr) {
+      const p = read('usr');
+      if (p && p.uid) req.user = (await pool.query('SELECT id, email, name, department FROM users WHERE id=$1 AND verified=true', [p.uid])).rows[0] || null;
+      if (!req.user) res.clearCookie('usr', cookieOpts);
     }
     next();
   } catch (e) { next(e); }
@@ -57,9 +61,9 @@ app.post('/api/rpc/:fn', async (req, res) => {
   if (!Object.prototype.hasOwnProperty.call(handlers, fn) || fn === 'cookieOpts') return res.status(404).json({ error: 'Unknown action.' });
   const args = Array.isArray(req.body && req.body.args) ? req.body.args : [];
   try {
-    res.json({ result: await handlers[fn]({ admin: req.admin, owner: req.owner, res }, args) });
+    res.json({ result: await handlers[fn]({ admin: req.admin, user: req.user, res }, args) });
   } catch (e) {
-    if (e.status) return res.status(e.status).json({ error: e.message });
+    if (e.status) return res.status(e.status).json({ error: e.message, tag: e.tag });
     console.error(e);
     res.status(500).json({ error: 'Something went wrong. Please try again.' });
   }
