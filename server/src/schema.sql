@@ -18,6 +18,23 @@ CREATE TABLE IF NOT EXISTS admins (
   password_hash text NOT NULL,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
+-- Requester accounts (sign up with a school email). Administrators stay in the "admins" table.
+CREATE TABLE IF NOT EXISTS users (
+  id            serial PRIMARY KEY,
+  email         text UNIQUE NOT NULL,
+  name          text NOT NULL,
+  department    text NOT NULL DEFAULT '',
+  password_hash text NOT NULL,
+  verified      boolean NOT NULL DEFAULT false,
+  code_hash     text,                       -- hash of the 6-digit email code (never the code itself)
+  code_purpose  text,                       -- 'verify' or 'reset'
+  code_expires  timestamptz,
+  code_tries    int NOT NULL DEFAULT 0,
+  code_sent_at  timestamptz,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  last_login    timestamptz
+);
+
 CREATE TABLE IF NOT EXISTS requests (
   id          text PRIMARY KEY,
   room_id     text NOT NULL,                    -- no foreign key: old requests keep the code if a room is removed
