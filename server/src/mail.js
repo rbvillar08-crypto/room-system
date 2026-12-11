@@ -64,4 +64,27 @@ async function sendDecisionEmail(r) {
     return false;
   }
 }
-module.exports = { sendDecisionEmail };
+
+const smtpReady = () => !!process.env.SMTP_HOST || process.env.DEV_LOG_CODES === 'true';
+
+/** Sends the 6-digit code used to confirm an email address or reset a password. */
+async function sendCodeEmail(to, name, code, purpose) {
+  try {
+    if (process.env.DEV_LOG_CODES === 'true') { console.log('[DEV ONLY] code for ' + to + ': ' + code); return true; } // local testing only, never in production
+    if (!process.env.SMTP_HOST) return false;
+    const reset = purpose === 'reset';
+    const title = reset ? 'Reset your password' : 'Confirm your email';
+    const line = reset ? 'Use this code to choose a new password.' : 'Use this code to finish creating your account.';
+    const html = '<div style="background:#F8FAF8;padding:20px 10px;font-family:Arial,sans-serif"><table role="presentation" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;margin:0 auto;background:#fff;border:1px solid #D5E0DB;border-radius:12px;overflow:hidden">' +
+      '<tr><td style="background:#1F5443;border-bottom:4px solid #D4A233;padding:16px 20px;color:#fff;font-size:18px;font-weight:bold">SJCDC Room Reservation</td></tr>' +
+      '<tr><td style="padding:20px;color:#17302A;font-size:15px"><p style="margin:0 0 8px">Hi ' + esc(name) + ',</p><p style="margin:0 0 14px">' + line + '</p>' +
+      '<p style="font-size:30px;letter-spacing:8px;font-weight:bold;color:#1F5443;margin:0 0 14px">' + esc(code) + '</p>' +
+      '<p style="margin:0;font-size:13px;color:#576B63">The code expires in 15 minutes. If you did not ask for it, you can ignore this email.</p></td></tr></table></div>';
+    await tp().sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject: 'SJCDC Room Reservation: ' + title + ' (' + code + ')', text: line + '\n\nCode: ' + code + '\n\nThe code expires in 15 minutes.', html });
+    return true;
+  } catch (e) {
+    console.error('Code email failed:', e.message);
+    return false;
+  }
+}
+module.exports = { sendDecisionEmail, sendCodeEmail, smtpReady };
